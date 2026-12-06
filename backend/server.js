@@ -6,6 +6,7 @@ const path = require("path");
 // Load environment variables from the same directory as server.js
 dotenv.config({ path: path.join(__dirname, ".env") });
 
+const mongoose = require("mongoose");
 const connectMongoDB = require("./config/mongodb");
 
 // Initialize Express app
@@ -15,6 +16,12 @@ const app = express();
 // DATABASE CONNECTION
 // ============================================================================
 connectMongoDB();
+
+// Ensure MongoDB is connected before handling API requests (important for serverless)
+app.use("/api", async (req, res, next) => {
+  await connectMongoDB();
+  next();
+});
 
 // ============================================================================
 // MIDDLEWARE CONFIGURATION
@@ -95,6 +102,7 @@ app.use("/api/documents", documentRoutes);
 app.use("/api/user-documents", userDocumentRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/ai-assistant", aiAssistantRoutes);
+app.use("/api/ai-legal-assistant", aiAssistantRoutes);
 app.use("/api/chat", aiChatRoutes);
 app.use("/api/lawyer-dashboard", lawyerDashboardRoutes);
 app.use("/api/lawyer-location", lawyerLocationRoutes);
@@ -107,7 +115,13 @@ app.use("/api/video", videoRoutes);
 
 // Health Check
 app.get("/", (req, res) => {
-  res.json({ success: true, message: "CaseXpert MongoDB API", version: "3.0.0", status: "running" });
+  res.json({
+    success: true,
+    message: "CaseXpert MongoDB API",
+    version: "3.0.0",
+    status: "running",
+    database: mongoose.connection.readyState === 1 ? "connected" : "disconnected"
+  });
 });
 
 // 404 handler
@@ -122,15 +136,17 @@ app.use((err, req, res, next) => {
 });
 
 // ============================================================================
-// SERVER STARTUP
+// SERVER STARTUP (skipped on Vercel serverless)
 // ============================================================================
-const PORT = process.env.PORT || 5000;
-const server = app.listen(PORT, () => {
-  console.log("\n" + "=".repeat(60));
-  console.log("🚀 CaseXpert Backend (MongoDB) Started");
-  console.log(`📡 Port: ${PORT} | Env: ${process.env.NODE_ENV || "development"}`);
-  console.log("=".repeat(60) + "\n");
-});
+if (!process.env.VERCEL && require.main === module) {
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => {
+    console.log("\n" + "=".repeat(60));
+    console.log("🚀 CaseXpert Backend (MongoDB) Started");
+    console.log(`📡 Port: ${PORT} | Env: ${process.env.NODE_ENV || "development"}`);
+    console.log("=".repeat(60) + "\n");
+  });
+}
 
 // Handle uncaught errors
 process.on("uncaughtException", (err) => {

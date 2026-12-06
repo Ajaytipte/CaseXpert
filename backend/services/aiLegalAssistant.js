@@ -4,10 +4,18 @@
 
 const OpenAI = require("openai");
 
-// Initialize OpenAI client with API key from environment
-const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
-});
+let client = null;
+function getOpenAIClient() {
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error("OpenAI API key is not configured. Please set OPENAI_API_KEY in environment variables.");
+  }
+  if (!client) {
+    client = new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY
+    });
+  }
+  return client;
+}
 
 /**
  * Ask the AI Legal Assistant a question
@@ -19,10 +27,8 @@ async function askAiLegalAssistant(messages) {
     console.log("\n🤖 AI Legal Assistant - Processing request...");
     console.log(`   Messages count: ${messages.length}`);
     
-    // Validate API key
-    if (!process.env.OPENAI_API_KEY) {
-      throw new Error("OpenAI API key is not configured. Please set OPENAI_API_KEY in .env file.");
-    }
+    // Validate API key and initialize client
+    const openai = getOpenAIClient();
 
     // Validate messages
     if (!Array.isArray(messages) || messages.length === 0) {
@@ -30,7 +36,7 @@ async function askAiLegalAssistant(messages) {
     }
 
     // Call OpenAI Chat Completions API
-    const response = await client.chat.completions.create({
+    const response = await openai.chat.completions.create({
       model: "gpt-4o-mini", // Using GPT-4o-mini for cost-effective reasoning
       messages: messages,
       temperature: 0.7,

@@ -4,7 +4,16 @@ const User = require("../models/User");
 const { Groq } = require("groq-sdk");
 const { PROMPTS } = require("../services/aiPrompts");
 
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+let groqClient = null;
+function getGroqClient() {
+  if (!process.env.GROQ_API_KEY) {
+    throw new Error("GROQ_API_KEY is not configured.");
+  }
+  if (!groqClient) {
+    groqClient = new Groq({ apiKey: process.env.GROQ_API_KEY });
+  }
+  return groqClient;
+}
 
 exports.getAIInsights = async (req, res) => {
   const userId = req.user.id;
@@ -22,6 +31,7 @@ exports.getAIInsights = async (req, res) => {
       metrics = await getUserMetrics(userId);
     }
 
+    const groq = getGroqClient();
     const completion = await groq.chat.completions.create({
       messages: [
         { role: "system", content: PROMPTS.LEGAL_INSIGHTS },

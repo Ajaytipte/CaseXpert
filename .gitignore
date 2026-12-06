@@ -14,3 +14,7 @@ yarn-error.log*
 backend/uploads/
 database/*.sqlite
 database/*.db
+.vercel/
+**/.vercel/
+frontend/dist/
+backend/uploads/

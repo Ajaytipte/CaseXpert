@@ -2,6 +2,11 @@
 
 CaseXpert is a comprehensive, AI-powered platform designed to connect clients with legal professionals seamlessly. It offers a wide range of features aimed at making legal assistance accessible, transparent, and efficient.
 
+## 🌐 Live Deployment
+
+- **Frontend App:** https://casexpert-frontend.vercel.app
+- **Backend API:** https://casexpert-backend.vercel.app
+
 ## 🚀 Key Features
 
 - **🤖 AI Legal Assistant:** Get instant, AI-driven legal insights and preliminary guidance using advanced LLM integrations (OpenAI/Gemini/Groq).
