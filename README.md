@@ -86,6 +86,4 @@ The frontend will typically run on `http://localhost:5173` and the backend on `h
 
 Contributions are welcome! Feel free to open issues or submit pull requests.
 
-## 📄 License
 
-This project is licensed under the MIT License.
